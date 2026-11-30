@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosachiguru | Channel Partner Lead Submission</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;background:#EEF4EA;color:#2B2B2B}
+  .wrap{max-width:460px;margin:32px auto;padding:0 16px}
+  .card{background:#fff;border:1px solid #D9E4D9;border-radius:10px;overflow:hidden}
+  .head{background:#2C5F2D;color:#fff;padding:20px 22px}
+  .head h1{margin:0;font-family:Cambria,Georgia,serif;font-size:22px}
+  .head p{margin:6px 0 0;color:#97BC62;font-size:14px}
+  form{padding:20px 22px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid #D9E4D9;border-radius:6px;font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:2px solid #97BC62;border-color:#2C5F2D}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  button{margin-top:20px;width:100%;padding:12px;background:#2C5F2D;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  .err{color:#B85042;font-size:13px;margin-top:6px;min-height:16px}
+  .ok{padding:30px 22px;text-align:center}.ok h2{font-family:Cambria,Georgia,serif;color:#2C5F2D}
+  .hp{position:absolute;left:-9999px}
+  .foot{text-align:center;font-size:12px;color:#888;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <h1>Submit a Lead</h1>
+      <p>Hosachiguru Managed Farmlands - Channel Partner</p>
+    </div>
+
+    <div id="thanks" class="ok" style="display:none">
+      <h2>Lead submitted</h2>
+      <p>Thank you. Our team will reach out to the customer shortly.</p>
+      <button type="button" onclick="location.href=location.pathname">Submit another lead</button>
+    </div>
+
+    <form id="cpForm" method="POST" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=00D5j00000366dV">
+      <input type="hidden" name="oid" value="00D5j00000366dV">
+      <input type="hidden" name="retURL" id="retURL" value="">
+      <input type="hidden" name="lead_source" value="Offline">
+      <!-- Custom field Ids (Web-to-Lead needs Ids, not API names) -->
+      <input type="hidden" name="00N5j000006RzNO" value="Channel Partner">
+      <input type="hidden" name="00N5j000006RzO2" value="Dupam Consultation">
+      <input type="hidden" name="last_name" id="last_name">
+      <input type="hidden" name="first_name" id="first_name">
+      <input class="hp" type="text" name="website_hp" id="website_hp" tabindex="-1" autocomplete="off">
+
+      <label for="fullname">Customer name *</label>
+      <input id="fullname" required maxlength="80" placeholder="Full name">
+
+      <label for="mobile">Mobile number *</label>
+      <input id="mobile" name="mobile" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" maxlength="80" placeholder="Optional">
+
+      <label for="project">Project interested *</label>
+      <select id="project" name="00N5j000006RzMo" required>
+        <option value="">Select a project</option>
+        <option>Hosachiguru Farms</option>
+        <option>Any Project</option>
+        <option>Abhivrudhi Farms - North Bangalore</option>
+        <option>Bristlecone Farms - North Bangalore</option>
+        <option>Eco-Habitat Farms - North Bangalore</option>
+        <option>Madhuvana Farms - North Bangalore</option>
+        <option>Samruddhi Farms - North Bangalore</option>
+        <option>Unnati Farms - North Bangalore</option>
+        <option>Sambrahma Farms - South Bangalore</option>
+        <option>Dhaanvi Farms - South Bangalore</option>
+        <option>Maamara Farms- South Bangalore</option>
+        <option>Dharani Farm-South Bangalore</option>
+        <option>Aamrut Farms - East Bangalore</option>
+      </select>
+
+      <div class="err" id="err"></div>
+      <button type="submit" id="btn">Submit lead</button>
+    </form>
+  </div>
+  <div class="foot">Hosachiguru Managed Farmlands</div>
+</div>
+<script>
+  if (new URLSearchParams(location.search).get('ok') === '1') {
+    document.getElementById('cpForm').style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+  }
+  document.getElementById('retURL').value = location.origin + location.pathname + '?ok=1';
+  document.getElementById('cpForm').addEventListener('submit', function (e) {
+    var err = document.getElementById('err'); err.textContent = '';
+    if (document.getElementById('website_hp').value) { e.preventDefault(); return; }
+    var name = document.getElementById('fullname').value.trim().replace(/\s+/g, ' ');
+    var mob = document.getElementById('mobile').value.replace(/\D/g, '');
+    if (mob.length === 12 && mob.indexOf('91') === 0) mob = mob.slice(2);
+    if (!/^[6-9]\d{9}$/.test(mob)) { e.preventDefault(); err.textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
+    if (name.length < 2) { e.preventDefault(); err.textContent = 'Enter the customer name.'; return; }
+    document.getElementById('mobile').value = mob;
+    var parts = name.split(' ');
+    document.getElementById('last_name').value = parts.length > 1 ? parts.pop() : name;
+    document.getElementById('first_name').value = parts.length ? parts.join(' ') : '';
+    if (document.getElementById('first_name').value === name) document.getElementById('first_name').value = '';
+    document.getElementById('btn').disabled = true;
+    document.getElementById('btn').textContent = 'Submitting...';
+  });
+</script>
+</body>
+</html>

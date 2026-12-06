@@ -52,8 +52,34 @@
       <label for="fullname">Customer name *</label>
       <input id="fullname" required maxlength="80" placeholder="Full name">
 
+      <label for="cc">Country code *</label>
+      <select id="cc">
+        <option value="91" selected>+91 India</option>
+        <option value="971">+971 UAE</option>
+        <option value="966">+966 Saudi Arabia</option>
+        <option value="974">+974 Qatar</option>
+        <option value="965">+965 Kuwait</option>
+        <option value="968">+968 Oman</option>
+        <option value="973">+973 Bahrain</option>
+        <option value="1">+1 USA / Canada</option>
+        <option value="44">+44 UK</option>
+        <option value="61">+61 Australia</option>
+        <option value="64">+64 New Zealand</option>
+        <option value="65">+65 Singapore</option>
+        <option value="60">+60 Malaysia</option>
+        <option value="49">+49 Germany</option>
+        <option value="33">+33 France</option>
+        <option value="31">+31 Netherlands</option>
+        <option value="41">+41 Switzerland</option>
+        <option value="353">+353 Ireland</option>
+        <option value="81">+81 Japan</option>
+        <option value="852">+852 Hong Kong</option>
+        <option value="27">+27 South Africa</option>
+        <option value="254">+254 Kenya</option>
+      </select>
+
       <label for="mobile">Mobile number *</label>
-      <input id="mobile" name="mobile" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+      <input id="mobile" name="mobile" required inputmode="numeric" maxlength="16" placeholder="Mobile number (without country code)">
 
       <label for="email">Email</label>
       <input id="email" name="email" type="email" maxlength="80" placeholder="Optional">
@@ -92,9 +118,17 @@
     var err = document.getElementById('err'); err.textContent = '';
     if (document.getElementById('website_hp').value) { e.preventDefault(); return; }
     var name = document.getElementById('fullname').value.trim().replace(/\s+/g, ' ');
+    var cc = document.getElementById('cc').value;
     var mob = document.getElementById('mobile').value.replace(/\D/g, '');
-    if (mob.length === 12 && mob.indexOf('91') === 0) mob = mob.slice(2);
-    if (!/^[6-9]\d{9}$/.test(mob)) { e.preventDefault(); err.textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
+    if (cc === '91') {
+      if (mob.length === 12 && mob.indexOf('91') === 0) mob = mob.slice(2);
+      if (!/^[6-9]\d{9}$/.test(mob)) { e.preventDefault(); err.textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
+    } else {
+      if (mob.indexOf(cc) === 0 && mob.length > 10) mob = mob.slice(cc.length);
+      mob = mob.replace(/^0+/, '');
+      if (mob.length < 6 || mob.length > 13) { e.preventDefault(); err.textContent = 'Enter a valid mobile number for the selected country.'; return; }
+      mob = '+' + cc + mob;   // Salesforce splits the country code into Country Code on save
+    }
     if (name.length < 2) { e.preventDefault(); err.textContent = 'Enter the customer name.'; return; }
     document.getElementById('mobile').value = mob;
     var parts = name.split(' ');
